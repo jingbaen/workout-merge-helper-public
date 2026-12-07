@@ -1,0 +1,28 @@
+.build/
+build/
+Payload/
+*.ipa
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.p8
+*.pem
+*.key
+*.pfx
+*.cer
+*.log
+*.dSYM/
+*.xcarchive
+*.xcresult
+*.xcuserstate
+xcuserdata/
+DerivedData/
+.swiftpm/
+.DS_Store
+
+# Generated Xcode assets and Python caches
+/App/Assets.xcassets/AppIcon.appiconset/
+__pycache__/
+
+# Local signing and device data
+/tmp-source-01.*

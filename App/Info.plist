@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+<key>CFBundleDisplayName</key><string>锻炼合并助手</string>
+<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.4.6</string>
+<key>CFBundleVersion</key><string>32</string>
+<key>NSHealthShareUsageDescription</key><string>读取所选日期内的骑行、步行及路线、心率、距离、热量、速度、踏频、功率、步数和耗力评分，用于合并所选锻炼，数据留在手机。</string>
+<key>NSHealthUpdateUsageDescription</key><string>确认后合并所选锻炼、保存路线及各段耗力的平均评分。连续拼接会前移后续段时间并生成测量副本；保留真实时间模式关联已有测量。原记录保留，撤回清理本工具生成的数据。</string>
+<key>UILaunchScreen</key><dict/>
+<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+</dict></plist>

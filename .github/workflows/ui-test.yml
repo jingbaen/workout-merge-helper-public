@@ -1,0 +1,48 @@
+name: Cold-start UI check
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_run:
+        description: '会在 macOS 模拟器上运行冷启动界面测试并导出截图，确认后触发'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ui-check
+  cancel-in-progress: false
+jobs:
+  ui:
+    if: ${{ inputs.confirm_run }}
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Generate Xcode project
+        run: python3 generate_project.py
+      - name: Select simulator for cold-start UI check
+        run: python3 select_ui_simulator.py
+      - name: Verify actions before permissions and selection
+        run: >-
+          xcodebuild test -project build/WorkoutMerge.xcodeproj
+          -scheme WorkoutMerge -configuration Release -sdk iphonesimulator
+          -destination "platform=iOS Simulator,id=$IOS_SIMULATOR_ID"
+          -destination-timeout 120 -parallel-testing-enabled NO
+          -resultBundlePath "$PWD/build/ColdStart.xcresult"
+          CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
+      - name: Export cold-start screenshots
+        if: always()
+        continue-on-error: true
+        run: python3 export_ui_screenshots.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cold-start-ui
+          path: |
+            build/ColdStart.xcresult
+            build/ui-coldstart
+          if-no-files-found: error
+          retention-days: 1

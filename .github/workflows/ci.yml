@@ -1,0 +1,28 @@
+name: Swift tests and unsigned build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test merge calculations
+        run: swift test
+      - name: Generate Xcode project
+        run: python3 generate_project.py
+      - name: Compile unsigned device app
+        run: >-
+          xcodebuild -project build/WorkoutMerge.xcodeproj
+          -target WorkoutMerge -configuration Release -sdk iphoneos
+          CONFIGURATION_BUILD_DIR="$PWD/build/device"
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build

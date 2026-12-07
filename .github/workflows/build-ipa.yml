@@ -1,0 +1,54 @@
+name: Build workout merge app
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_build:
+        description: '会运行 macOS 构建并打包未签名 IPA，确认后触发'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: build-ipa
+  cancel-in-progress: false
+jobs:
+  build:
+    if: ${{ inputs.confirm_build }}
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test merge calculations
+        run: swift test
+      - name: Generate Xcode project
+        run: python3 generate_project.py
+      - name: Compile unsigned device app
+        run: >-
+          xcodebuild -project build/WorkoutMerge.xcodeproj
+          -target WorkoutMerge -configuration Release -sdk iphoneos
+          CONFIGURATION_BUILD_DIR="$PWD/build/device"
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Embed replaceable HealthKit capability template
+        run: |
+          python3 verify_app_icons.py build/device/WorkoutMerge.app App/Assets.xcassets/AppIcon.appiconset
+          /usr/bin/codesign --force --sign - --generate-entitlement-der --entitlements App/WorkoutMerge.entitlements build/device/WorkoutMerge.app
+          /usr/bin/codesign --verify --strict --verbose=2 build/device/WorkoutMerge.app
+          python3 verify_capability_template.py build/device/WorkoutMerge.app build/embedded-entitlements.plist
+      - name: Package for local provisioning and signing
+        run: |
+          mkdir -p build/package/Payload
+          cp -R build/device/WorkoutMerge.app build/package/Payload/
+          cp build/embedded-entitlements.plist build/package/embedded-entitlements.plist
+          cd build/package
+          /usr/bin/zip -qry WorkoutMerge.ipa Payload
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: WorkoutMerge-unsigned-ipa
+          path: |
+            build/package/WorkoutMerge.ipa
+            build/package/embedded-entitlements.plist
+          if-no-files-found: error
+          retention-days: 1
